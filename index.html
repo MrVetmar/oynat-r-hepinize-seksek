@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SYSTEM BREACH - LIVE</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+    
+    body {
+      background: #030303;
+      color: #00ff41;
+      font-family: 'VT323', monospace;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-size: 1.3rem;
+    }
+
+    .shake {
+      animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-1px, 0, 0); }
+      20%, 80% { transform: translate3d(2px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+      40%, 60% { transform: translate3d(4px, 0, 0); }
+    }
+
+    .scanline {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.4) 50%, rgba(0, 0, 0, 0.4));
+      background-size: 100% 4px;
+      animation: scan 8s linear infinite;
+      pointer-events: none;
+      z-index: 10;
+    }
+    
+    .overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: radial-gradient(circle, transparent 60%, rgba(20, 0, 0, 0.8) 100%);
+      pointer-events: none;
+      z-index: 9;
+    }
+
+    .red-doom {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(255, 0, 0, 0);
+      pointer-events: none;
+      z-index: 8;
+      animation: doomFade 45s forwards cubic-bezier(0.5, 0, 1, 1);
+      mix-blend-mode: multiply;
+    }
+
+    @keyframes doomFade {
+      0% { background: rgba(255, 0, 0, 0); }
+      50% { background: rgba(180, 0, 0, 0.3); }
+      80% { background: rgba(200, 0, 0, 0.6); }
+      100% { background: rgba(255, 0, 0, 0.85); }
+    }
+
+    @keyframes scan {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 100vh; }
+    }
+
+    .header-container {
+      background: #0a0000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 30px;
+      border-bottom: 2px solid #8b0000;
+      box-shadow: 0 0 20px rgba(139, 0, 0, 0.5);
+      position: relative;
+      z-index: 11;
+    }
+
+    .header h1 { 
+      color: #ff003c; 
+      margin: 0; 
+      font-size: 2.8em; 
+      text-shadow: 0 0 15px #ff003c, 0 0 5px #fff; 
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      animation: glitchText 3s infinite;
+    }
+
+    @keyframes glitchText {
+      0% { text-shadow: 0 0 15px #ff003c; transform: translate(0); }
+      2% { text-shadow: -2px 0 #00ff41, 2px 0 #00f; transform: translate(-2px, 1px); }
+      4% { text-shadow: 2px 0 #00ff41, -2px 0 #00f; transform: translate(2px, -1px); }
+      6% { text-shadow: 0 0 15px #ff003c; transform: translate(0); }
+      100% { text-shadow: 0 0 15px #ff003c; transform: translate(0); }
+    }
+
+    .victim-info {
+      text-align: right;
+      color: #00ff41;
+      font-size: 1.3em;
+      line-height: 1.2;
+    }
+    .victim-info span { color: #ff003c; text-shadow: 0 0 5px #ff003c; }
+
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 20px;
+      border: 1px solid #8b0000;
+      background: rgba(5, 0, 0, 0.9);
+      box-shadow: inset 0 0 50px rgba(255, 0, 0, 0.1);
+      position: relative;
+      z-index: 11;
+    }
+
+    .status {
+      color: #ff003c;
+      text-align: center;
+      font-size: 2em;
+      margin-top: 0;
+      text-shadow: 0 0 10px #ff003c;
+      animation: pulse 1.5s infinite;
+      letter-spacing: 1px;
+      font-weight: bold;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.02); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      margin-top: 15px;
+    }
+
+    .cam-section, .log-section, .files-section {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel {
+      border: 1px solid #6a0000;
+      background: #020202;
+      padding: 10px;
+      box-shadow: 0 0 20px rgba(255, 0, 0, 0.15);
+      position: relative;
+      height: 280px;
+      overflow: hidden;
+    }
+
+    .panel-title {
+      color: #ff003c;
+      font-size: 1.4em;
+      margin: 0 0 10px 0;
+      text-align: center;
+      border-bottom: 1px solid #6a0000;
+      padding-bottom: 5px;
+      text-shadow: 0 0 5px #ff003c;
+    }
+
+    .cam .rec-indicator {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      color: #ff0000;
+      font-weight: bold;
+      font-size: 1.2em;
+      text-shadow: 0 0 10px red, 0 0 5px red;
+      animation: blink 0.5s infinite;
+      z-index: 2;
+    }
+
+    video {
+      filter: contrast(1.4) brightness(0.8) sepia(0.5) hue-rotate(-30deg) saturate(2);
+      border: 1px solid #330000;
+      width: 100%;
+      height: calc(100% - 40px);
+      object-fit: cover;
+    }
+
+    .log {
+      overflow-y: auto;
+      text-align: left;
+      line-height: 1.4;
+      font-size: 1.1em;
+      color: #00ff41;
+      height: calc(100% - 40px);
+      text-shadow: 0 0 2px #00ff41;
+    }
+    
+    .log-creepy { color: #ff003c; font-weight: bold; text-shadow: 0 0 5px #ff003c; }
+
+    .file-queue {
+      overflow-y: auto;
+      text-align: left;
+      line-height: 1.4;
+      font-size: 1.1em;
+      color: #aaa;
+      height: calc(100% - 40px);
+    }
+    
+    .file-queue .deleting { color: #ffaa00; text-shadow: 0 0 5px #ffaa00; }
+    .file-queue .deleted { color: #ff003c; text-decoration: line-through; opacity: 0.5; }
+
+    .blackmail-panel {
+      grid-column: span 3;
+      height: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .thumbnails {
+      display: flex;
+      gap: 15px;
+      overflow-x: auto;
+      padding: 10px 0;
+    }
+
+    .thumb {
+      width: 130px;
+      height: 90px;
+      background: #0a0000;
+      border: 1px solid #6a0000;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ff003c;
+      font-size: 0.9em;
+      text-align: center;
+      filter: blur(1.5px) grayscale(50%) contrast(150%);
+      transition: all 0.3s;
+      word-wrap: break-word;
+      padding: 5px;
+      box-sizing: border-box;
+    }
+    .thumb:hover { filter: blur(0px) grayscale(0%) contrast(100%); transform: scale(1.1); z-index: 10;}
+
+    .thumb::after {
+      content: 'EXFILTRATED';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) rotate(-15deg);
+      color: rgba(255, 0, 0, 0.7);
+      border: 2px solid rgba(255, 0, 0, 0.7);
+      padding: 2px 5px;
+      font-weight: bold;
+      pointer-events: none;
+      font-size: 1.1em;
+      text-shadow: 0 0 5px rgba(255,0,0,0.5);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #050505; border-left: 1px solid #330000; }
+    ::-webkit-scrollbar-thumb { background: #6a0000; }
+    ::-webkit-scrollbar-thumb:hover { background: #ff003c; }
+
+    .warning {
+      color: #ff003c;
+      font-size: 2.8em;
+      text-align: center;
+      margin-top: 15px;
+      animation: panicBlink 0.2s infinite;
+      text-shadow: 0 0 20px #ff003c, 0 0 10px #fff;
+      letter-spacing: 3px;
+      font-weight: bold;
+    }
+
+    @keyframes panicBlink { 0%, 100% {opacity: 1;} 50% {opacity: 0;} }
+
+    .win-notification {
+      position: fixed;
+      bottom: -100px;
+      right: 20px;
+      width: 380px;
+      background: #111;
+      color: #ddd;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      border: 1px solid #444;
+      border-top: 4px solid #cc0000;
+      padding: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.8), 0 0 15px rgba(255,0,0,0.2);
+      z-index: 9999;
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      transition: bottom 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .win-notification.show { bottom: 20px; }
+    .win-icon { font-size: 28px; color: #ff3333; }
+    .win-text h4 { margin: 0 0 5px 0; font-size: 15px; font-weight: 600; color: #fff; }
+    .win-text p { margin: 0; font-size: 13px; color: #aaa; }
+    .dl-modal {
+      display: none;
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 450px;
+      background: #050000;
+      border: 2px solid #ff003c;
+      box-shadow: 0 0 40px rgba(255, 0, 0, 0.6), inset 0 0 20px rgba(255, 0, 0, 0.2);
+      padding: 20px;
+      z-index: 10000;
+      font-family: 'Segoe UI', sans-serif;
+      color: white;
+    }
+    
+    .dl-modal.active { display: block; }
+    
+    .dl-header {
+      font-size: 20px;
+      font-weight: bold;
+      color: #ff003c;
+      border-bottom: 1px solid #ff003c;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      font-family: 'VT323', monospace;
+      letter-spacing: 2px;
+    }
+
+    .dl-text {
+      font-size: 14px;
+      color: #ccc;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .dl-text span {
+      color: #00ff41;
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+    }
+
+    .dl-progress-bg {
+      width: 100%;
+      height: 25px;
+      background: #222;
+      border: 1px solid #555;
+      position: relative;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .dl-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(
+        45deg,
+        #ff003c,
+        #ff003c 10px,
+        #8b0000 10px,
+        #8b0000 20px
+      );
+      transition: width 0.2s linear;
+    }
+
+    .dl-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #aaa;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scanline"></div>
+  <div class="overlay"></div>
+  <div class="red-doom"></div>
+
+  <div class="header-container">
+    <div class="header">
+      <h1>RAT v4.8 — LIVE LINK</h1>
+    </div>
+    <div class="victim-info">
+      IP ADDR : <span id="fakeIp">192.168.1.104</span><br>
+      SYS_NAME: <span>DESKTOP-X9F2A1</span><br>
+      USR_ACCT: <span id="fakeUser">ADMINISTRATOR</span>
+    </div>
+  </div>
+
+  <div class="container" id="mainContainer">
+    <p class="status">TARGET ONLINE • FULL SYSTEM CONTROL ACQUIRED</p>
+
+    <div class="dashboard">
+      <div class="panel cam">
+        <div class="rec-indicator">● REC</div>
+        <p class="panel-title">LIVE FEED // CAM01</p>
+        <video id="fakeCam" autoplay loop muted></video>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title">SYSTEM LOG</p>
+        <div class="log" id="log"></div>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title">FILE DELETION QUEUE</p>
+        <div class="file-queue" id="queue"></div>
+      </div>
+
+      <div class="panel blackmail-panel">
+        <p class="panel-title">SELECTED BLACKMAIL MATERIAL</p>
+        <div class="thumbnails" id="thumbs">
+        </div>
+      </div>
+    </div>
+
+    <p class="warning">⚠️ I AM WATCHING YOU RIGHT NOW ⚠️</p>
+  </div>
+
+  <div class="win-notification" id="winNotif">
+    <div class="win-icon">⚠️</div>
+    <div class="win-text">
+      <h4>System Security Alert</h4>
+      <p id="notifText">Multiple unauthorized login attempts detected.</p>
+    </div>
+  </div>
+
+  <div class="dl-modal" id="dlModal">
+    <div class="dl-header">⚠️ CRITICAL COMPONENT REQUIRED</div>
+    <div class="dl-text" id="dlText">
+      Downloading <span>RAT_Server_v4.8.exe</span>...<br><br>
+      This executable is required to establish full persistence and complete the reverse shell connection. Do not interrupt the process.
+    </div>
+    <div class="dl-progress-bg">
+      <div class="dl-progress-bar" id="dlBar"></div>
+    </div>
+    <div class="dl-stats">
+      <span id="dlSpeed">0 KB/s</span>
+      <span id="dlPct">0%</span>
+      <span id="dlEta">ETA: --</span>
+    </div>
+  </div>
+
+  <script>
+    // Setup fake user names based on typical patterns
+    const usernames = ["Users", "John", "Sarah", "Mike", "User", "Admin", "Dave"];
+    const fakeUser = usernames[Math.floor(Math.random() * usernames.length)];
+    document.getElementById('fakeUser').innerText = fakeUser.toUpperCase();
+    
+    // Generate blackmail thumbs
+    const thumbContainer = document.getElementById('thumbs');
+    const thumbNames = [
+        `IMG_${fakeUser}_Private_01.jpg`,
+        `${fakeUser}_WhatsApp_Export.zip`,
+        `Browser_History_${fakeUser}.db`,
+        `Webcam_Capture_001.mp4`,
+        `${fakeUser}_Passwords_Unencrypted.txt`,
+        `Financial_Data_2023.csv`,
+        `Snapchat_Recovery_${fakeUser}.jpg`,
+        `Discord_DMs_Dump.json`
+    ];
+    
+    thumbNames.forEach(name => {
+        thumbContainer.innerHTML += `<div class="thumb">${name}</div>`;
+    });
+
+    const logElement = document.getElementById('log');
+    let logLines = [
+      "[SYS] Initializing kernel hook...",
+      `[SYS] Injection successful (Target: ${fakeUser})`,
+      "[+] Defender runtime disabled permanently",
+      "[+] Privilege escalation: SYSTEM privileges obtained",
+      "[NET] Establishing encrypted C2 tunnel to external IP",
+      "[+] Webcam stream intercepted - User is visible",
+      "[+] Microphone stream intercepted - Ambient audio detected",
+      "<span class='log-creepy'>[!] Nice room you have there. I like the lighting.</span>",
+      "[*] Dumping credential vault...",
+      "[+] 42 saved passwords extracted (Chrome, Edge, Firefox)",
+      "[+] Session tokens hijacked (Discord, Steam, Outlook)",
+      "[*] Capturing active desktop...",
+      "[+] Screenshot buffered and uploaded",
+      "[*] Scanning local drives for sensitive media...",
+      `<span class='log-creepy'>[!] Found hidden files in C:\\Users\\${fakeUser}\\AppData\\Local... Interesting.</span>`,
+      "[NET] Exfiltrating data packet (2.4GB) to server...",
+      "[SYS] Preparing MBR overwrite sequence..."
+    ];
+
+    let logIndex = 0;
+    function addLog() {
+      if (logIndex < logLines.length) {
+        logElement.innerHTML += logLines[logIndex] + "<br>";
+        logElement.scrollTop = logElement.scrollHeight;
+        logIndex++;
+      } else {
+        logIndex = 8; 
+      }
+    }
+    setInterval(addLog, 1200);
+
+    const queueElement = document.getElementById('queue');
+    const filesToDelete = [
+      `C:\\Users\\${fakeUser}\\Documents\\Resume_Final.pdf`,
+      `C:\\Users\\${fakeUser}\\Pictures\\Camera Roll\\IMG_4492.jpg`,
+      `C:\\Users\\${fakeUser}\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Login Data`,
+      `C:\\Users\\${fakeUser}\\Desktop\\Passwords.txt`,
+      "C:\\Windows\\System32\\drivers\\etc\\hosts",
+      `C:\\Users\\${fakeUser}\\Videos\\Captures\\Recording.mp4`,
+      `C:\\Users\\${fakeUser}\\Downloads\\Bank_Statement_Oct.pdf`,
+      `C:\\Users\\${fakeUser}\\AppData\\Roaming\\discord\\Local Storage\\leveldb`,
+      "C:\\Windows\\System32\\winload.efi"
+    ];
+
+    let queueIndex = 0;
+    function processQueue() {
+      if (queueIndex < filesToDelete.length) {
+        const fileId = "file-" + queueIndex;
+        queueElement.innerHTML += `<div id="${fileId}">[-] Queued: ${filesToDelete[queueIndex]}</div>`;
+        queueElement.scrollTop = queueElement.scrollHeight;
+        
+        const currentIndex = queueIndex;
+        setTimeout(() => {
+          const el = document.getElementById(fileId);
+          if(el) {
+            el.className = "deleting";
+            el.innerHTML = `[!] Shredding... ${filesToDelete[currentIndex]}`;
+            setTimeout(() => {
+              el.className = "deleted";
+              el.innerHTML = `[x] GONE: ${filesToDelete[currentIndex]}`;
+            }, 800);
+          }
+        }, 1500);
+
+        queueIndex++;
+      }
+    }
+    setInterval(processQueue, 3000);
+
+    const video = document.getElementById('fakeCam');
+    navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+      .then(stream => {
+        video.srcObject = stream;
+        
+        setTimeout(() => {
+            if (!video.videoWidth) return;
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            let sum = 0;
+            for (let i = 0; i < frame.data.length; i += 4) {
+                sum += (frame.data[i] + frame.data[i+1] + frame.data[i+2]) / 3;
+            }
+            const avgBrightness = sum / (frame.data.length / 4);
+            
+            triggerShake();
+            if (avgBrightness < 10) {
+                alert("Nice try covering your camera. I can still hear you breathing.");
+            } else {
+                alert("I see you looking at the screen. You look terrified.");
+            }
+        }, 4000);
+      })
+      .catch(() => {
+        video.outerHTML = "<div style='color:#ff003c; padding:80px 0; font-size:1.2em; text-align:center; text-shadow:0 0 10px red;'>[ERR] CAM OFFLINE<br>BUT I CAN STILL HEAR YOU</div>";
+      });
+
+    const notifs = [
+        { title: "Windows Camera", text: "Your webcam is currently being used by 'svchost.exe'." },
+        { title: "Windows Defender", text: "Critical failure. Real-time protection has been disabled by an administrator." },
+        { title: "Network Alert", text: `Large outbound data transfer detected from C:\\Users\\${fakeUser}.` },
+        { title: "System Warning", text: "System registry is being modified. Device may become unbootable." }
+    ];
+
+    function triggerShake() {
+        const container = document.body;
+        container.classList.remove('shake');
+        void container.offsetWidth; // trigger reflow
+        container.classList.add('shake');
+    }
+
+    function showRandomNotif() {
+        const notif = notifs[Math.floor(Math.random() * notifs.length)];
+        const notifEl = document.getElementById('winNotif');
+        
+        notifEl.querySelector('h4').innerText = notif.title;
+        document.getElementById('notifText').innerText = notif.text;
+        
+        triggerShake();
+        notifEl.classList.add('show');
+        
+        setTimeout(() => {
+            notifEl.classList.remove('show');
+        }, 6000);
+    }
+
+    // Random unpredictable popups
+    function scheduleNextNotif() {
+        const nextTime = Math.random() * 10000 + 5000; // 5-15 seconds
+        setTimeout(() => {
+            showRandomNotif();
+            scheduleNextNotif();
+        }, nextTime);
+    }
+    
+    setTimeout(scheduleNextNotif, 4000);
+
+    const creepyAlerts = [
+        "Don't bother unplugging your router. I have a persistent backdoor.",
+        "I'm sending those photos to your contacts now.",
+        "Stop moving. I prefer it when you sit still.",
+        `Goodbye, ${fakeUser}.`
+    ];
+
+    function scheduleCreepyAlert() {
+        const nextTime = Math.random() * 20000 + 10000; // 10-30 seconds
+        setTimeout(() => {
+            triggerShake();
+            alert(creepyAlerts[Math.floor(Math.random() * creepyAlerts.length)]);
+            scheduleCreepyAlert();
+        }, nextTime);
+    }
+
+    setTimeout(scheduleCreepyAlert, 12000);
+
+    // Realistic EXE Download feature
+    function triggerFakeDownload() {
+        triggerShake();
+        const modal = document.getElementById('dlModal');
+        const bar = document.getElementById('dlBar');
+        const pctText = document.getElementById('dlPct');
+        const speedText = document.getElementById('dlSpeed');
+        const etaText = document.getElementById('dlEta');
+        const dlText = document.getElementById('dlText');
+        
+        modal.classList.add('active');
+        
+        let progress = 0;
+        const totalSizeMB = 14.5;
+        
+        const dlInterval = setInterval(() => {
+            // Random increments for realism
+            const jump = Math.random() * 4 + 0.5;
+            progress += jump;
+            
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(dlInterval);
+                
+                bar.style.width = '100%';
+                pctText.innerText = '100%';
+                speedText.innerText = '0 KB/s';
+                etaText.innerText = 'Complete';
+                
+                // Change UI to success state
+                dlText.innerHTML = `<span>RAT_Server_v4.8.exe</span> downloaded successfully.<br><br><b style="color:#ff003c;">Please run the file to complete the Remote Access setup. Waiting for execution...</b>`;
+                
+                // Actually trigger browser download of the real compiled prank exe
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = 'releases/Setup.exe';
+                a.download = 'Setup.exe';
+                document.body.appendChild(a);
+                a.click();
+                
+                return;
+            }
+            
+            bar.style.width = progress + '%';
+            pctText.innerText = Math.floor(progress) + '%';
+            
+            // Fake speed math
+            const speedMBps = (Math.random() * 1.5 + 0.5).toFixed(1);
+            speedText.innerText = speedMBps + ' MB/s';
+            
+            // Fake ETA
+            const remainingPct = 100 - progress;
+            const remainingSecs = Math.ceil((remainingPct / 100 * totalSizeMB) / speedMBps);
+            etaText.innerText = 'ETA: ' + remainingSecs + 's';
+            
+        }, 300); // update every 300ms
+    }
+
+    // Trigger between 6 and 8 seconds
+    const dlTriggerTime = Math.random() * 2000 + 6000;
+    setTimeout(triggerFakeDownload, dlTriggerTime);
+
+  </script>
+</body>
+</html>
